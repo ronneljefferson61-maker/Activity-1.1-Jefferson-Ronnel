@@ -17,23 +17,37 @@ export const Image: React.FC<ImageProps> = ({
   fill,
   ...props
 }) => {
-  const [imgSrc, setImgSrc] = useState(src);
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
+  const getPrefixedSrc = (originalSrc: any) => {
+    if (typeof originalSrc === "string" && originalSrc.startsWith("/") && !originalSrc.startsWith("//")) {
+      if (basePath && !originalSrc.startsWith(basePath)) {
+        return `${basePath}${originalSrc}`;
+      }
+    }
+    return originalSrc;
+  };
+
+  const resolvedSrc = getPrefixedSrc(src);
+  const resolvedFallback = getPrefixedSrc(fallbackSrc);
+
+  const [imgSrc, setImgSrc] = useState(resolvedSrc);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
-    setImgSrc(src);
+    setImgSrc(resolvedSrc);
     setIsLoading(true);
     setHasError(false);
-  }, [src]);
+  }, [resolvedSrc]);
 
   const handleLoad = () => {
     setIsLoading(false);
   };
 
   const handleError = () => {
-    if (imgSrc !== fallbackSrc) {
-      setImgSrc(fallbackSrc);
+    if (imgSrc !== resolvedFallback) {
+      setImgSrc(resolvedFallback);
     } else {
       setHasError(true);
       setIsLoading(false);

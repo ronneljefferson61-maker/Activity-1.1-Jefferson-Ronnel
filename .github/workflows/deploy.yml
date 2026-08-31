@@ -41,6 +41,8 @@ jobs:
       - name: Build with Next.js
         run: npm run build
         working-directory: source-code
+        env:
+          NEXT_PUBLIC_BASE_PATH: /Activity-1.1-Jefferson-Ronnel
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
